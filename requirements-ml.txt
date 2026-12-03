@@ -1,0 +1,3 @@
+-r requirements.txt
+# Optional semantic embeddings (installs PyTorch via sentence-transformers)
+sentence-transformers>=3.0

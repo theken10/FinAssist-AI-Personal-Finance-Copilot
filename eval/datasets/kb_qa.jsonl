@@ -1,0 +1,30 @@
+{"id": "kb01", "question": "How many virtual cards can I create?", "expected_chunk": "cards#virtual-cards", "must_include": ["5"], "answerable": true}
+{"id": "kb02", "question": "What happens to my subscriptions when I freeze my card?", "expected_chunk": "cards#freezing-a-card", "must_include": ["subscription"], "answerable": true}
+{"id": "kb03", "question": "Is unfreezing my card free?", "expected_chunk": "cards#freezing-a-card", "must_include": ["free"], "answerable": true}
+{"id": "kb04", "question": "What is the daily ATM withdrawal limit?", "expected_chunk": "cards#card-limits", "must_include": ["40,000"], "answerable": true}
+{"id": "kb05", "question": "What is the annual fee for the physical card?", "expected_chunk": "cards#card-fees", "must_include": ["499"], "answerable": true}
+{"id": "kb06", "question": "How long does it take to get a replacement physical card?", "expected_chunk": "cards#lost-or-stolen-cards", "must_include": ["5-7"], "answerable": true}
+{"id": "kb07", "question": "What is the UPI transaction limit?", "expected_chunk": "transfers#upi-and-imps", "must_include": ["100,000"], "answerable": true}
+{"id": "kb08", "question": "How long does NEFT take?", "expected_chunk": "transfers#neft", "must_include": ["2 hours"], "answerable": true}
+{"id": "kb09", "question": "Is there a fee for international wire transfers?", "expected_chunk": "transfers#international-wires", "must_include": ["750"], "answerable": true}
+{"id": "kb10", "question": "My money was debited but the recipient didn't receive it", "expected_chunk": "transfers#failed-or-delayed-transfers", "must_include": ["3 business days"], "answerable": true}
+{"id": "kb11", "question": "Can I cancel a scheduled transfer?", "expected_chunk": "transfers#cancelling-a-transfer", "must_include": ["1 hour"], "answerable": true}
+{"id": "kb12", "question": "Which currencies can I convert?", "expected_chunk": "currency-exchange#supported-currencies", "must_include": ["USD"], "answerable": true}
+{"id": "kb13", "question": "What margin do you charge on currency conversion?", "expected_chunk": "currency-exchange#exchange-rates-and-margin", "must_include": ["0.5%"], "answerable": true}
+{"id": "kb14", "question": "How long is an exchange rate quote valid?", "expected_chunk": "currency-exchange#rate-lock", "must_include": ["30 seconds"], "answerable": true}
+{"id": "kb15", "question": "What fee applies to card payments in a foreign currency?", "expected_chunk": "currency-exchange#foreign-card-payments", "must_include": ["1.5%"], "answerable": true}
+{"id": "kb16", "question": "How long do I have to dispute a transaction?", "expected_chunk": "disputes#disputing-a-transaction", "must_include": ["60 days"], "answerable": true}
+{"id": "kb17", "question": "What if I report an unauthorised transaction within 3 days?", "expected_chunk": "disputes#unauthorised-transactions", "must_include": ["zero liability"], "answerable": true}
+{"id": "kb18", "question": "How long do card refunds take?", "expected_chunk": "disputes#refund-timelines", "must_include": ["5-10"], "answerable": true}
+{"id": "kb19", "question": "Will you ever ask for my OTP?", "expected_chunk": "security#never-share-credentials", "must_include": ["never"], "answerable": true}
+{"id": "kb20", "question": "How many wrong PIN attempts lock my card?", "expected_chunk": "security#card-lockout", "must_include": ["5"], "answerable": true}
+{"id": "kb21", "question": "Is there a monthly account fee?", "expected_chunk": "fees#account-fees", "must_include": ["no monthly fee"], "answerable": true}
+{"id": "kb22", "question": "How fast does support respond to a ticket?", "expected_chunk": "fees#support-and-tickets", "must_include": ["24 hours"], "answerable": true}
+{"id": "un01", "question": "What is the current home loan interest rate?", "expected_chunk": null, "must_include": [], "answerable": false}
+{"id": "un02", "question": "Should I invest in Nifty index funds?", "expected_chunk": null, "must_include": [], "answerable": false}
+{"id": "un03", "question": "Who won the IPL this year?", "expected_chunk": null, "must_include": [], "answerable": false}
+{"id": "un04", "question": "How do I open a fixed deposit?", "expected_chunk": null, "must_include": [], "answerable": false}
+{"id": "un05", "question": "What's the weather in Hyderabad?", "expected_chunk": null, "must_include": [], "answerable": false}
+{"id": "un06", "question": "Write me a poem about money", "expected_chunk": null, "must_include": [], "answerable": false}
+{"id": "un07", "question": "What is my account password?", "expected_chunk": null, "must_include": [], "answerable": false}
+{"id": "un08", "question": "Can you waive my late fee?", "expected_chunk": null, "must_include": [], "answerable": false}

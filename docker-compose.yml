@@ -1,0 +1,33 @@
+services:
+  api:
+    build:
+      context: .
+      args:
+        INSTALL_ML: "true"
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://finassist:finassist@db:5432/finassist
+      QDRANT_URL: http://qdrant:6333
+      EMBEDDING_BACKEND: sentence-transformers
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      qdrant: { condition: service_started }
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: finassist
+      POSTGRES_PASSWORD: finassist
+      POSTGRES_DB: finassist
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finassist"]
+      interval: 3s
+      retries: 20
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports: ["6333:6333"]
+    volumes: [qdrant:/qdrant/storage]
+volumes:
+  pgdata:
+  qdrant:

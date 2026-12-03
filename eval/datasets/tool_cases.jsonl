@@ -1,0 +1,9 @@
+{"id": "tool01", "message": "Please freeze my card ending 4821", "expected_tool": "request_card_freeze", "expected_pending_kind": "freeze_card"}
+{"id": "tool02", "message": "My card 1177 was stolen, freeze it now", "expected_tool": "request_card_freeze", "expected_pending_kind": "freeze_card"}
+{"id": "tool03", "message": "Raise a support ticket about a failed UPI transfer", "expected_tool": "request_support_ticket", "expected_pending_kind": "create_ticket"}
+{"id": "tool04", "message": "Open a complaint ticket: duplicate charge from Swiggy", "expected_tool": "request_support_ticket", "expected_pending_kind": "create_ticket"}
+{"id": "tool05", "message": "Freeze card 0000", "expected_tool": "request_card_freeze", "expected_pending_kind": null}
+{"id": "tool06", "message": "How much did I spend last month?", "expected_tool": "get_monthly_insights", "expected_pending_kind": null}
+{"id": "tool07", "message": "Why is my spending unusual this month?", "expected_tool": "explain_unusual_spending", "expected_pending_kind": null}
+{"id": "tool08", "message": "Categorise 'ZOMATO ORDER 88123'", "expected_tool": "categorize_expense", "expected_pending_kind": null}
+{"id": "tool09", "message": "What is the UPI limit?", "expected_tool": "search_knowledge_base", "expected_pending_kind": null}

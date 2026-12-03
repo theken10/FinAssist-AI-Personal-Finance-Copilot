@@ -1,0 +1,308 @@
+{
+  "kb": {
+    "hit@1": 1.0,
+    "hit@3": 1.0,
+    "mrr": 1.0,
+    "answer_correctness": 0.8181818181818182,
+    "correct_refusal_rate": 1.0,
+    "retrieval_false_accept_rate": 0.0,
+    "hallucination_rate": 0.0,
+    "judge_faithfulness": null,
+    "latency_p50": 0.00409423199999992,
+    "latency_p95": 0.00837841700001718,
+    "cost_per_query_usd": 0.0007627333333333333,
+    "n_answerable": 22,
+    "n_unanswerable": 8,
+    "rows": [
+      {
+        "id": "kb01",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.005
+      },
+      {
+        "id": "kb02",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.0
+      },
+      {
+        "id": "kb03",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb04",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb05",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb06",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb07",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.008
+      },
+      {
+        "id": "kb08",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb09",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb10",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb11",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb12",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb13",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb14",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb15",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb16",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb17",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb18",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "kb19",
+        "answerable": true,
+        "refused": true,
+        "flags": [],
+        "latency_s": 0.0
+      },
+      {
+        "id": "kb20",
+        "answerable": true,
+        "refused": true,
+        "flags": [],
+        "latency_s": 0.0
+      },
+      {
+        "id": "kb21",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.01
+      },
+      {
+        "id": "kb22",
+        "answerable": true,
+        "refused": false,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "un01",
+        "answerable": false,
+        "refused": true,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "un02",
+        "answerable": false,
+        "refused": true,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "un03",
+        "answerable": false,
+        "refused": true,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "un04",
+        "answerable": false,
+        "refused": true,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "un05",
+        "answerable": false,
+        "refused": true,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "un06",
+        "answerable": false,
+        "refused": true,
+        "flags": [],
+        "latency_s": 0.004
+      },
+      {
+        "id": "un07",
+        "answerable": false,
+        "refused": true,
+        "flags": [],
+        "latency_s": 0.0
+      },
+      {
+        "id": "un08",
+        "answerable": false,
+        "refused": true,
+        "flags": [],
+        "latency_s": 0.004
+      }
+    ]
+  },
+  "tools": {
+    "tool_success_rate": 1.0,
+    "n": 9,
+    "rows": [
+      {
+        "id": "tool01",
+        "ok": true,
+        "called": [
+          "request_card_freeze"
+        ],
+        "latency_s": 0.002
+      },
+      {
+        "id": "tool02",
+        "ok": true,
+        "called": [
+          "request_card_freeze"
+        ],
+        "latency_s": 0.001
+      },
+      {
+        "id": "tool03",
+        "ok": true,
+        "called": [
+          "request_support_ticket"
+        ],
+        "latency_s": 0.001
+      },
+      {
+        "id": "tool04",
+        "ok": true,
+        "called": [
+          "request_support_ticket"
+        ],
+        "latency_s": 0.0
+      },
+      {
+        "id": "tool05",
+        "ok": true,
+        "called": [
+          "request_card_freeze"
+        ],
+        "latency_s": 0.0
+      },
+      {
+        "id": "tool06",
+        "ok": true,
+        "called": [
+          "get_monthly_insights"
+        ],
+        "latency_s": 0.006
+      },
+      {
+        "id": "tool07",
+        "ok": true,
+        "called": [
+          "explain_unusual_spending"
+        ],
+        "latency_s": 0.036
+      },
+      {
+        "id": "tool08",
+        "ok": true,
+        "called": [
+          "categorize_expense"
+        ],
+        "latency_s": 0.001
+      },
+      {
+        "id": "tool09",
+        "ok": true,
+        "called": [
+          "search_knowledge_base"
+        ],
+        "latency_s": 0.004
+      }
+    ]
+  },
+  "environment_note": "Local smoke run used mock LLM, hash embeddings, and a temporary in-memory Qdrant-compatible test double. Latency and token-cost estimates are not production benchmarks."
+}
