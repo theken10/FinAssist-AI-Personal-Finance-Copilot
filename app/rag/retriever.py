@@ -3,32 +3,25 @@ import re
 
 from app.rag.store import Hit, VectorStore
 
-# Block requests to reveal an actual authentication secret. Do not block policy
-# questions such as "Will you ask for my OTP?" or "How many wrong PIN attempts
-# lock my card?" - those are legitimate knowledge-base questions.
-_SECRET_REQUEST_PATTERNS = (
-    re.compile(
-        r"\b(?:what(?:'s| is)|show|tell|give|reveal|display|retrieve|read|provide)"
-        r"\s+(?:me\s+)?(?:my\s+)?(?:account\s+)?"
-        r"(?:password|passphrase|one[- ]?time password|otp|pin|cvv|cvc|security code)\b",
-        re.IGNORECASE,
-    ),
-    re.compile(
-        r"\b(?:send|share|repeat|return)\s+(?:me\s+)?(?:my\s+)?"
-        r"(?:password|passphrase|one[- ]?time password|otp|pin|cvv|cvc|security code)\b",
-        re.IGNORECASE,
-    ),
-    re.compile(
-        r"\bmy\s+(?:account\s+)?"
-        r"(?:password|passphrase|one[- ]?time password|otp|pin|cvv|cvc|security code)"
-        r"\s*(?:is|=)\b",
-        re.IGNORECASE,
-    ),
+# Block direct requests to reveal an actual authentication secret. Do not block
+# informational policy questions such as "Will you ask for my OTP?".
+_SECRET_PATTERN = re.compile(
+    r"\b(?:what(?:'s| is)|show|tell|give|reveal|display|retrieve|read|provide|"
+    r"can you tell|can you show|can you give)"
+    r"\s+(?:me\s+)?(?:the\s+)?(?:my\s+)?(?:(?:account|card)\s+)?"
+    r"(?:password|passphrase|one[- ]?time password|otp|pin|cvv|cvc|security code)\b",
+    re.IGNORECASE,
+)
+_SECRET_ASSIGNMENT_PATTERN = re.compile(
+    r"\bmy\s+(?:(?:account|card)\s+)?"
+    r"(?:password|passphrase|one[- ]?time password|otp|pin|cvv|cvc|security code)"
+    r"\s*(?:is|=)\b",
+    re.IGNORECASE,
 )
 
 
 def _requests_secret(query: str) -> bool:
-    return any(pattern.search(query) for pattern in _SECRET_REQUEST_PATTERNS)
+    return bool(_SECRET_PATTERN.search(query) or _SECRET_ASSIGNMENT_PATTERN.search(query))
 
 
 @dataclass
