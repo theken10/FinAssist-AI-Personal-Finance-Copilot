@@ -26,6 +26,10 @@ def confirm_action(session: Session, action_id: str, user_id: str, ttl_minutes: 
         raise ActionError("Action expired; please ask again.")
     if action.kind == "freeze_card":
         card = session.get(Card, action.payload["card_id"])
+        if card is None or card.user_id != user_id:
+            raise ActionError("The card associated with this action no longer exists.")
+        if card.status == "frozen":
+            raise ActionError("This card is already frozen.")
         card.status = "frozen"
     elif action.kind == "create_ticket":
         session.add(Ticket(user_id=user_id, subject=action.payload["subject"], body=action.payload["body"]))

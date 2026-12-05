@@ -1,99 +1,101 @@
 # FinAssist — AI-Powered Personal Finance Copilot
 
 A RAG + tool-calling assistant for a (fictional) bank. It answers product questions from a trusted knowledge
-base **with citations and refusals**, analyses spending, categorises expenses with ML, explains unusual
-spending, and proposes account actions that **only execute after explicit human confirmation**. Quality is
+base with citations and refusals, analyses spending, categorises expenses with ML, explains unusual
+spending, and proposes account actions that only execute after explicit human confirmation. Quality is
 measured by a reproducible evaluation harness.
 
 ## Demo scope and security boundary
 
 This is an educational prototype for a fictional bank. All seeded transactions, cards, and policies are
-synthetic. **It is not a production banking application and must not be connected to real accounts or
-real customer data.** The API currently has no authentication or authorization layer: `user_id` is supplied
+synthetic. It is not a production banking application and must not be connected to real accounts or
+real customer data. The API currently has no authentication or authorization layer: user_id is supplied
 by the caller, so the user-scoping checks are demo logic, not proof of identity. The confirmation endpoint
 requires a separate API call but does not establish who is making that call. Before any public or real-data
 deployment, add trusted authentication, server-side identity binding, authorization, rate limiting, audit
-logging, secure secret management, and security testing.
+logging, secure secret management, and security testing. See docs/security.md.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  U[User] -->|/chat| API[FastAPI]
-  API --> AG[Agent loop<br/>LLM + tools]
-  AG -->|search_knowledge_base| RAG[Retriever<br/>threshold + citations]
-  RAG --> Q[(Qdrant)]
-  AG -->|insights / anomalies| AN[Pandas analytics]
-  AG -->|categorize_expense| ML[TF-IDF + LogReg]
-  AN --> PG[(PostgreSQL)]
-  AG -->|request_* proposes| PA[(pending_actions)]
-  U -->|/actions/id/confirm| API --> EX[Execute freeze / ticket]
-  EX --> PG
-```
+- FastAPI application with SQLAlchemy-backed transaction, card, ticket, and pending-action records.
+- Retrieval-augmented generation over a small, fictional banking knowledge base, with citation filtering.
+- Tool-calling agent with a bounded loop and a deterministic offline mock backend for tests.
+- Expense categorisation using character n-gram TF-IDF and logistic regression.
+- Pandas-based spend summaries, category comparisons, and heuristic anomaly detection.
+- Qdrant vector store with offline hash embeddings or optional sentence-transformers embeddings.
+- Human confirmation gate for card-freeze and support-ticket actions.
+- Reproducible retrieval, answer, tool, latency, and ML evaluation harness.
 
 ## Key design decisions
 
 | Decision | Why |
 |---|---|
-| **LLM can only *propose* actions.** `request_card_freeze` / `request_support_ticket` write a `pending_actions` row; a separate API call is required to confirm it. The demo checks a caller-supplied `user_id`, but has no authentication, so this is not a production security control. | The model itself cannot directly execute an account-changing action. |
-| **Numbers about the user's money come from deterministic code**, not the LLM. | No hallucinated figures; anomaly explanations carry evidence. |
-| **Citation guard and credential refusal**: cited ids not retrieved in that turn are stripped and flagged; password, PIN, OTP, CVV and similar credential requests are refused before retrieval. Other retrieval uses a relevance threshold. | Reduces unsupported answers and avoids handling authentication secrets. |
-| Chunk id = `doc#section` | Stable, human-readable citation keys and exact retrieval labels for eval. |
-| Pluggable embeddings / LLM (`hash`/`sentence-transformers`, `mock`/`anthropic`) | Tests and CI run offline; the optional integration path can use real models. |
-
-> Orchestration is an explicit tool-calling loop (`app/agent/agent.py`) rather than LangChain/LangGraph, to keep the
-> control flow auditable. It maps 1:1 onto a LangGraph graph (agent node ⇄ tools node) if you want to port it.
+| LLM tools can only propose account-changing actions. A separate confirmation request is required. | The model itself cannot directly execute an account-changing action. |
+| Numbers about a user's money come from deterministic code, not the LLM. | Avoids asking the model to calculate or invent financial totals. |
+| Retrieved citation ids are checked against sources returned in that turn. | Removes citations the model did not actually receive. |
+| Credential retrieval requests are refused, while policy questions about OTP/PIN handling remain answerable. | Separates secret disclosure from legitimate security education. |
+| Pluggable embeddings and LLM backends. | Tests and CI can run offline; optional integrations can use real models. |
 
 ## Quick start (offline, no API key)
 
-```bash
-pip install -r requirements-dev.txt
-make test          # pytest
-make eval          # writes eval/results/latest.md
-make run           # http://localhost:8000/docs
-```
-```bash
-curl -s localhost:8000/chat -H 'content-type: application/json' -d '{"message":"How long does NEFT take?"}'
-curl -s localhost:8000/chat -H 'content-type: application/json' -d '{"message":"Freeze my card ending 4821"}'
-# -> pending_actions[0].id, card still active. Then:
-curl -s -X POST localhost:8000/actions/<id>/confirm -H 'content-type: application/json' -d '{"user_id":"demo"}'
-curl -s localhost:8000/insights/demo
-```
+Use Python 3.11 or newer.
+
+    python -m venv .venv
+    # Windows PowerShell: .venv\Scripts\Activate.ps1
+    # macOS/Linux: source .venv/bin/activate
+    pip install -r requirements-dev.txt
+    make test
+    make eval
+    make run
+
+Open http://localhost:8000/docs for the interactive API documentation.
+
+Example requests:
+
+    curl -s localhost:8000/chat -H 'content-type: application/json' -d '{"message":"How long does NEFT take?"}'
+    curl -s localhost:8000/chat -H 'content-type: application/json' -d '{"message":"Freeze my card ending 4821"}'
+    # The card remains active until the returned pending action is confirmed.
+    curl -s -X POST localhost:8000/actions/<action-id>/confirm -H 'content-type: application/json' -d '{"user_id":"demo"}'
+    curl -s localhost:8000/insights/demo
 
 ## Optional semantic embeddings and full stack
 
-The default install uses the offline hash embedder. To install real semantic embeddings locally, use
-`pip install -r requirements-ml.txt` (this pulls in PyTorch through `sentence-transformers`).
+The default install uses the offline hash embedder. To install semantic embeddings locally, use:
 
-For the container stack (Postgres + Qdrant + semantic embeddings + Claude):
+    pip install -r requirements-ml.txt
 
-```bash
-cp .env.example .env     # set LLM_BACKEND=anthropic and ANTHROPIC_API_KEY
-docker compose up --build
-```
+This optional dependency installs PyTorch through sentence-transformers and may require a larger download.
+
+For the container stack (Postgres + Qdrant + semantic embeddings + Anthropic):
+
+    cp .env.example .env
+    # Set LLM_BACKEND=anthropic and ANTHROPIC_API_KEY in .env
+    docker compose up --build
 
 ## Evaluation
 
-`python -m eval.run_eval [--judge]` computes: retrieval hit@1/hit@3/MRR and false-accept rate, answer
-correctness (required-fact check, plus optional LLM-as-judge faithfulness), hallucination rate, tool execution
-success *including* the confirmation gate, latency p50/p95 and cost per query. Datasets: `eval/datasets/`.
-See [`eval/results/latest.md`](eval/results/latest.md) for the most recent run.
+Run:
 
-**Read results honestly.** The committed run uses the offline `mock` LLM and lexical `hash` embeddings: it validates
-the harness and pipeline, not model quality. The mock's character-based token estimate means the displayed cost/query
-and latency are not real-provider measurements. Re-run with `LLM_BACKEND=anthropic EMBEDDING_BACKEND=sentence-transformers`
-and report those results separately. The categoriser is trained on synthetic data and scores ~46% on merchants it has never
-seen (in-vocabulary merchants are classified near-perfectly) — real labelled transactions or semantic features would help.
-The datasets are small and written by the project author; extend them and use independent test data before drawing
-strong conclusions.
+    python -m eval.run_eval
+
+The harness measures retrieval hit@1/hit@3/MRR and false-accept rate, answer correctness, correct refusal rate,
+hallucination flags, tool execution including the confirmation gate, latency p50/p95, estimated cost, and
+unseen-merchant categorisation accuracy.
+
+Read results honestly. The committed run uses the offline mock LLM and hash embeddings: it validates the
+harness and pipeline, not model quality. Mock token counts and local latency are not real-provider benchmarks.
+The categoriser is trained on synthetic data and its unseen-merchant score is materially lower than its
+in-vocabulary score. Use independently labelled data before drawing strong conclusions.
 
 ## Project layout
-```
-app/rag        chunking, embeddings, Qdrant store, thresholded retriever
-app/ml         expense categoriser
-app/agent      LLM backends, tools, agent loop + guardrails
-app/analytics  monthly insights + anomaly detection
-app/actions.py confirmation gate                        eval/            datasets + harness
-app/data/kb   fictional product knowledge base (markdown)
-```
-Demo data is synthetic; the bank and its policies are fictional.
+
+    app/agent      LLM backends, tools, agent loop and guardrails
+    app/analytics  monthly insights and anomaly detection
+    app/data/kb    fictional product and security knowledge base
+    app/ml         expense categoriser
+    app/rag        chunking, embeddings, vector store and thresholded retriever
+    eval/          datasets and reproducible evaluation harness
+    tests/         automated tests
+
+The bank, its product policies, and all demo data are fictional. This project is an educational engineering
+prototype, not a financial service or a production-ready banking system.

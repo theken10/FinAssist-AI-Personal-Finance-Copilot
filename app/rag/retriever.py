@@ -3,11 +3,32 @@ import re
 
 from app.rag.store import Hit, VectorStore
 
-# Never retrieve or repeat authentication secrets through the finance assistant.
-_CREDENTIAL_QUERY = re.compile(
-    r"\b(password|passphrase|one[- ]?time password|otp|pin|cvv|cvc|security code)\b",
-    re.IGNORECASE,
+# Block requests to reveal an actual authentication secret. Do not block policy
+# questions such as "Will you ask for my OTP?" or "How many wrong PIN attempts
+# lock my card?" - those are legitimate knowledge-base questions.
+_SECRET_REQUEST_PATTERNS = (
+    re.compile(
+        r"\b(?:what(?:'s| is)|show|tell|give|reveal|display|retrieve|read|provide)"
+        r"\s+(?:me\s+)?(?:my\s+)?(?:account\s+)?"
+        r"(?:password|passphrase|one[- ]?time password|otp|pin|cvv|cvc|security code)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\b(?:send|share|repeat|return)\s+(?:me\s+)?(?:my\s+)?"
+        r"(?:password|passphrase|one[- ]?time password|otp|pin|cvv|cvc|security code)\b",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\bmy\s+(?:account\s+)?"
+        r"(?:password|passphrase|one[- ]?time password|otp|pin|cvv|cvc|security code)"
+        r"\s*(?:is|=)\b",
+        re.IGNORECASE,
+    ),
 )
+
+
+def _requests_secret(query: str) -> bool:
+    return any(pattern.search(query) for pattern in _SECRET_REQUEST_PATTERNS)
 
 
 @dataclass
@@ -25,9 +46,9 @@ class Retriever:
         self.store, self.min_score, self.k = store, min_score, k
 
     def retrieve(self, query: str) -> RetrievalResult:
-        # Credential and authentication-secret requests are out of scope even if lexical
-        # similarity happens to match a knowledge-base chunk.
-        if _CREDENTIAL_QUERY.search(query):
+        # Never retrieve or repeat an actual password, PIN, CVV, or OTP value.
+        # Security-policy questions remain answerable from the trusted KB.
+        if _requests_secret(query):
             return RetrievalResult([], 0.0)
         hits = self.store.search(query, self.k)
         top = hits[0].score if hits else 0.0

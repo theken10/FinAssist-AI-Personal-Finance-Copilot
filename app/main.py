@@ -1,7 +1,7 @@
 from contextlib import asynccontextmanager
 from datetime import date
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
@@ -34,20 +34,21 @@ class ChatMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    user_id: str = "demo"
+    user_id: str = Field(default="demo", min_length=1, max_length=64)
     message: str = Field(min_length=1, max_length=2000)
     history: list[ChatMessage] = Field(default_factory=list)
 
 
 class ActionRequest(BaseModel):
-    user_id: str = "demo"
+    user_id: str = Field(default="demo", min_length=1, max_length=64)
 
 
 class TxnIn(BaseModel):
-    user_id: str = "demo"
+    user_id: str = Field(default="demo", min_length=1, max_length=64)
     txn_date: date
-    description: str
-    amount: float
+    description: str = Field(min_length=1, max_length=255)
+    # Negative = outgoing spend; positive = incoming income. Reject NaN and infinity.
+    amount: float = Field(allow_inf_nan=False)
 
 
 def _action_dict(a: PendingAction) -> dict:
@@ -96,7 +97,11 @@ def insights(user_id: str, month: str | None = None, session=Depends(get_session
 
 
 @app.get("/transactions")
-def transactions(user_id: str = "demo", limit: int = 50, session=Depends(get_session)):
+def transactions(
+    user_id: str = Query(default="demo", min_length=1, max_length=64),
+    limit: int = Query(default=50, ge=1, le=500),
+    session=Depends(get_session),
+):
     rows = session.scalars(select(Transaction).where(Transaction.user_id == user_id)
                            .order_by(Transaction.txn_date.desc(), Transaction.id.desc()).limit(limit)).all()
     return [{"id": t.id, "date": t.txn_date, "description": t.description, "amount": t.amount,
