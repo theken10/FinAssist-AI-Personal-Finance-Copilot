@@ -92,6 +92,10 @@ class Categorizer:
         return cls(_pipeline().fit(X, y), metrics)
 
     def predict(self, description: str) -> tuple[str, float]:
+        if not isinstance(description, str):
+            raise TypeError("merchant description must be a string")
+        if not description.strip():
+            raise ValueError("merchant description must not be empty")
         proba = self.pipeline.predict_proba([description])[0]
         i = int(proba.argmax())
         return str(self.pipeline.classes_[i]), float(proba[i])
