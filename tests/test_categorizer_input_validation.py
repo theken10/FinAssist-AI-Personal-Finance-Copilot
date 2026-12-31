@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from app.ml.categorizer import Categorizer
@@ -11,7 +12,7 @@ class FakePipeline:
 
     def predict_proba(self, descriptions):
         self.calls.append(descriptions)
-        return [[0.2, 0.8]]
+        return np.array([[0.2, 0.8]])
 
 
 @pytest.mark.parametrize("description", ["", "   ", "\t\n"])
